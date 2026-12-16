@@ -60,22 +60,16 @@ public final class RequestRunner {
         return p;
     }
 
-    /** ★3.302 已经切好的片直接发（文件上传的数据块是 serializeFileChunk 自己切的）*/
+    /** ★3.302 已经按 sliceSize 切好的片，若单片仍超过 BLE MTU（如 Band 11 Pro slice=1022, mtu=20），继续按 MTU 拆片发送，避免 Android writeCharacteristic 返回 257。 */
     public void sendSlices(List<byte[]> slices) {
         if (slices == null) return;
-        for (byte[] sl : slices) if (sl != null && sl.length > 0) sender.send(sl);
-    }
-
-    /** 只发不等（RequestBlock 这种：回的是一串流里的包，不是同号响应）*/
-    public void sendOnly(HuaweiPacket req) throws Exception {
-        List<byte[]> slices = req.serialize();
-        if (slices == null) return;
         int mtu = pp.getMtu();
+        int limit = mtu > 0 ? Math.min(mtu, 512) : 512;
         for (byte[] slice : slices) {
             if (slice == null || slice.length == 0) continue;
-            if (mtu > 0 && slice.length > mtu) {
-                for (int off = 0; off < slice.length; off += mtu) {
-                    int len = Math.min(mtu, slice.length - off);
+            if (slice.length > limit) {
+                for (int off = 0; off < slice.length; off += limit) {
+                    int len = Math.min(limit, slice.length - off);
                     byte[] chunk = new byte[len];
                     System.arraycopy(slice, off, chunk, 0, len);
                     sender.send(chunk);
@@ -84,6 +78,11 @@ public final class RequestRunner {
                 sender.send(slice);
             }
         }
+    }
+
+    /** 只发不等（RequestBlock 这种：回的是一串流里的包，不是同号响应）*/
+    public void sendOnly(HuaweiPacket req) throws Exception {
+        sendSlices(req.serialize());
     }
 
     /** BLE 回调线程：是我正在等的响应就收下（true），否则 false */
@@ -116,20 +115,7 @@ public final class RequestRunner {
         try {
             List<byte[]> slices = req.serialize();
             if (slices == null || slices.isEmpty()) throw new IllegalStateException(what + ": serialize 空");
-            int mtu = pp.getMtu();
-            for (byte[] slice : slices) {
-                if (slice == null || slice.length == 0) continue;
-                if (mtu > 0 && slice.length > mtu) {
-                    for (int off = 0; off < slice.length; off += mtu) {
-                        int len = Math.min(mtu, slice.length - off);
-                        byte[] chunk = new byte[len];
-                        System.arraycopy(slice, off, chunk, 0, len);
-                        sender.send(chunk);
-                    }
-                } else {
-                    sender.send(slice);
-                }
-            }
+            sendSlices(slices);
             HuaweiPacket p = inbox.poll(timeoutMs, TimeUnit.MILLISECONDS);
             if (p == null) throw new TimeoutException(what, timeoutMs);
             p.parseTlv();
