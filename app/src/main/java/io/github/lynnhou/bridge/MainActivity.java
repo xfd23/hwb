@@ -429,6 +429,10 @@ public class MainActivity extends AppCompatActivity {
                 getString(R.string.linked_screen_off_title), getString(R.string.linked_screen_off_desc),
                 true, () -> BridgePrefs.notifyScreenOffOnly(this),
                 v -> BridgePrefs.setNotifyScreenOffOnly(this, v), null);
+        addRow(linked, R.drawable.ic_battery,
+                getString(R.string.linked_battery_alert_title), getString(R.string.linked_battery_alert_desc),
+                true, () -> BridgePrefs.batteryAlert(this),
+                v -> BridgePrefs.setBatteryAlert(this, v), null);
         addRow(linked, R.drawable.ic_shield,
                 getString(R.string.linked_dnd_title), getString(R.string.linked_dnd_desc),
                 true, this::dndAccessGranted, v -> openDndAccess(), null);

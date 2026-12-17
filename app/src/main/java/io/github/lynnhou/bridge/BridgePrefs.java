@@ -351,6 +351,14 @@ public final class BridgePrefs {
         return prefs(context).getBoolean("notifyScreenOffOnly", false);
     }
 
+    /** Optional: two-way battery alerts (phone full/low -> band, band low -> phone). */
+    public static void setBatteryAlert(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean("batteryAlert", enabled).apply();
+    }
+    public static boolean batteryAlert(Context context) {
+        return prefs(context).getBoolean("batteryAlert", true);
+    }
+
     /** Human-readable forecast status for the weather diagnostic row. */
     public static void setForecastInfo(Context context, String text) {
         prefs(context).edit().putString("forecastInfo", text == null ? "" : text).apply();

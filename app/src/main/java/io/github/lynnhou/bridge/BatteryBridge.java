@@ -51,6 +51,7 @@ public final class BatteryBridge {
             int pct = scale > 0 ? Math.round(level * 100f / scale) : -1;
             if (pct < 0) return;
             Context app = context.getApplicationContext();
+            if (!BridgePrefs.batteryAlert(app)) return;
             android.content.SharedPreferences p = app.getSharedPreferences("o2o_battery", 0);
             long last = p.getLong("phoneAlertAt", 0);
             if (pct >= 95 && plugged > 0 && !"full".equals(p.getString("phoneState", ""))) {
@@ -79,6 +80,7 @@ public final class BatteryBridge {
         Context app = context.getApplicationContext();
         int previous = BridgePrefs.bandBattery(app);
         BridgePrefs.setBandBattery(app, level);
+        if (!BridgePrefs.batteryAlert(app)) return;
         if (level > 15 || (previous >= 0 && previous <= 15)) return;
         android.content.SharedPreferences p = app.getSharedPreferences("o2o_battery", 0);
         if (System.currentTimeMillis() - p.getLong("bandAlertAt", 0) < COOLDOWN_MS) return;
