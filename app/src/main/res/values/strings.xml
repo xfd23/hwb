@@ -235,6 +235,8 @@
     <string name="linked_sleep_desc">检测到入睡后自动开启免打扰（仅闹钟），按手环记录的实际醒来时间自动恢复（醒来后 10 分钟缓冲，每 30 分钟自检兑底）</string>
     <string name="linked_buffer_title">断连通知缓存</string>
     <string name="linked_buffer_desc">手环断开时每应用保留最新一条，重连后自动补发</string>
+    <string name="linked_screen_off_title">仅息屏时推送通知</string>
+    <string name="linked_screen_off_desc">手机亮屏使用时不再转发普通通知到手环（来电与闹钟仍正常提醒）</string>
     <string name="linked_dnd_title">免打扰访问权限</string>
     <string name="linked_dnd_desc">允许 O2O 切换系统免打扰，入睡联动才完整生效</string>
 

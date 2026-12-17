@@ -425,6 +425,10 @@ public class MainActivity extends AppCompatActivity {
                 getString(R.string.linked_buffer_title), getString(R.string.linked_buffer_desc),
                 true, () -> BridgePrefs.notifyBuffer(this),
                 v -> BridgePrefs.setNotifyBuffer(this, v), null);
+        addRow(linked, R.drawable.ic_bell,
+                getString(R.string.linked_screen_off_title), getString(R.string.linked_screen_off_desc),
+                true, () -> BridgePrefs.notifyScreenOffOnly(this),
+                v -> BridgePrefs.setNotifyScreenOffOnly(this, v), null);
         addRow(linked, R.drawable.ic_shield,
                 getString(R.string.linked_dnd_title), getString(R.string.linked_dnd_desc),
                 true, this::dndAccessGranted, v -> openDndAccess(), null);

@@ -343,6 +343,14 @@ public final class BridgePrefs {
     }
     public static boolean notifyBuffer(Context context) { return prefs(context).getBoolean("notifyBuffer", true); }
 
+    /** Optional: only forward regular notifications to the band while the phone screen is off. */
+    public static void setNotifyScreenOffOnly(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean("notifyScreenOffOnly", enabled).apply();
+    }
+    public static boolean notifyScreenOffOnly(Context context) {
+        return prefs(context).getBoolean("notifyScreenOffOnly", false);
+    }
+
     /** Human-readable forecast status for the weather diagnostic row. */
     public static void setForecastInfo(Context context, String text) {
         prefs(context).edit().putString("forecastInfo", text == null ? "" : text).apply();

@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.util.Log;
@@ -181,6 +182,11 @@ public final class BridgeNotificationListener extends NotificationListenerServic
 
             String app = labelFor(pkg);
             byte type = typeFor(pkg, n.category);
+            boolean isAlarm = pkg != null && (pkg.contains("alarmclock") || pkg.contains("clock"));
+            if (BridgePrefs.notifyScreenOffOnly(this) && isScreenOn()
+                    && type != Notifications.NotificationType.call && !isAlarm) {
+                return;
+            }
             long now = System.currentTimeMillis();
             Long prev = lastAt.get(pkg);
             if (prev != null && now - prev < BURST_MS) return;   // same-app burst cooldown
@@ -261,6 +267,13 @@ public final class BridgeNotificationListener extends NotificationListenerServic
                 forwarded.put(p.key, new Meta(p.app, p.type, p.key, p.id, p.channel, p.category));
             }
         }
+    }
+
+    private boolean isScreenOn() {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isInteractive();
+        } catch (Throwable ignored) { return false; }
     }
 
     private boolean isDnd() {
