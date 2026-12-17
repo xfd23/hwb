@@ -96,7 +96,8 @@ public final class MyDevicesSpaceHook {
         if (context == null || loader == null) return;
         String processName = android.app.Application.getProcessName();
         if (!HOST.equals(processName)) return;
-        appContext = context.getApplicationContext();
+        Context resolved = context.getApplicationContext();
+        appContext = resolved != null ? resolved : context;
         HandlerThread thread = HookRuntime.thread("O2O-MyDevicesHook");
         worker = new Handler(thread.getLooper());
 
@@ -880,7 +881,8 @@ public final class MyDevicesSpaceHook {
     // ── Snapshot polling ──
 
     private static void observeSnapshots(Context context) {
-        final Context app = context.getApplicationContext();
+        final Context app = context.getApplicationContext() != null
+                ? context.getApplicationContext() : context;
         Runnable[] refresh = new Runnable[1];
         refresh[0] = () -> {
             Bundle result = fromProvider(app);
@@ -945,7 +947,8 @@ public final class MyDevicesSpaceHook {
     private static final String ACTION_SYNC = SELF_PKG + ".mydevices.SYNC_V1";
 
     private static void registerSyncReceiver(Context context) {
-        final Context app = context.getApplicationContext();
+        final Context app = context.getApplicationContext() != null
+                ? context.getApplicationContext() : context;
         try {
             BroadcastReceiver r = new BroadcastReceiver() {
                 @Override
